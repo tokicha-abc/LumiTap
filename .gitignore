@@ -1,0 +1,8 @@
+# ビルド結果
+out/
+dist/
+*.exe
+*.pdb
+# 個人の設定（登録したアプリのパスなどが入るので公開しない）
+config.json
+error.log

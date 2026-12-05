@@ -1,0 +1,51 @@
+# Windows 上でビルドし、v から始まるタグを付けたときは Releases に配布用 zip を載せる
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build (Windows 標準の .NET Framework 4.8 コンパイラ)
+        shell: cmd
+        run: call build.bat < NUL
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $name = "LumiTap-$env:GITHUB_REF_NAME-win"
+          New-Item -ItemType Directory -Force "dist/LumiTap" | Out-Null
+          Copy-Item out/LumiTap.exe dist/LumiTap/
+          Copy-Item README.md dist/LumiTap/
+          Copy-Item LICENSE dist/LumiTap/
+          Compress-Archive -Path dist/LumiTap -DestinationPath "dist/$name.zip"
+          "ZIP=dist/$name.zip" >> $env:GITHUB_ENV
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LumiTap-win
+          path: dist/*.zip
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = "docs/release-notes/$env:GITHUB_REF_NAME.md"
+          if (Test-Path $notes) {
+            gh release create $env:GITHUB_REF_NAME $env:ZIP --title "LumiTap $env:GITHUB_REF_NAME" --notes-file $notes
+          } else {
+            gh release create $env:GITHUB_REF_NAME $env:ZIP --title "LumiTap $env:GITHUB_REF_NAME" --generate-notes
+          }
