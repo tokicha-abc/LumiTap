@@ -6,7 +6,7 @@ on:
     branches: [main]
   pull_request:
   release:
-    types: [published]
+    types: [published, edited]
   workflow_dispatch:
 
 permissions:
@@ -46,6 +46,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = $env:GITHUB_REF_NAME
+          # 以前に添付した古い zip（タグ名を変えた場合など）を外してから添付する
+          $new = Split-Path $env:ZIP -Leaf
+          $assets = gh release view $tag --json assets --jq '.assets[].name'
+          foreach ($a in $assets) { if ($a -like "LumiTap-*-win.zip" -and $a -ne $new) { gh release delete-asset $tag $a -y } }
           gh release upload $tag $env:ZIP --clobber
           # 説明文が空なら docs/release-notes/<タグ>.md を入れる
           $body = gh release view $tag --json body --jq .body
