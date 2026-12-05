@@ -3,7 +3,7 @@
 タップでアプリ・フォルダ・ファイル・Web サイト・コマンドを起動する、Windows 用のランチャーです。
 サブモニターやタッチパネルに置いて、Stream Deck のように使えます。
 
-![LumiTap の画面](docs/screenshot.png)
+![LumiTap の画面](docs/screenshot-v3.3.png)
 
 ## ダウンロード
 
