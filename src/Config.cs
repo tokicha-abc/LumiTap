@@ -149,6 +149,8 @@ namespace LumiTap
         public int Gap = 16;
         public int Padding = 20;
         public string Background = DefaultBackground;
+        public int BackgroundOpacity = 100;   // 背景の不透明度（%）。100 未満で下が透けて見える
+        public bool NeedsTransparency { get { return !Fullscreen || BackgroundOpacity < 100; } }
         public List<PageDef> Pages = new List<PageDef> { new PageDef() };
         public Dictionary<string, object> Extra = new Dictionary<string, object>();
 
@@ -177,7 +179,7 @@ namespace LumiTap
             "version","displayId","displayKey","columns","rows","fullscreen","windowBounds","windowBoundsPx","lockWindow","squareTiles",
             "windowRadius","iconRadius","iconAspect","alwaysOnTop","showInTaskbar","freeMemoryWhenHidden","showBrand","showLabels",
             "savedColors","accent","lineWindow","lineTile","tileRadius","glowWindow","illumination","illumSpeed","illumColor",
-            "illumPower","gap","padding","background","pages","theme" };
+            "illumPower","gap","padding","background","backgroundOpacity","pages","theme" };
 
         public Dictionary<string, object> ToJson()
         {
@@ -218,6 +220,7 @@ namespace LumiTap
             d["gap"] = (double)Gap;
             d["padding"] = (double)Padding;
             d["background"] = Background;
+            d["backgroundOpacity"] = (double)BackgroundOpacity;
             d["pages"] = Pages.Select(p => (object)p.ToJson()).ToList();
             foreach (var kv in Extra) if (!d.ContainsKey(kv.Key) && kv.Key != "theme") d[kv.Key] = kv.Value;
             return d;
@@ -272,6 +275,7 @@ namespace LumiTap
             c.Gap = Util.Clamp(J.Int(d, "gap", 16), 0, 48);
             c.Padding = Util.Clamp(J.Int(d, "padding", 20), 0, 80);
             c.Background = J.Str(d, "background", DefaultBackground);
+            c.BackgroundOpacity = Util.Clamp(J.Int(d, "backgroundOpacity", 100), 0, 100);
             object pl;
             if (d.TryGetValue("pages", out pl) && pl is List<object>)
             {

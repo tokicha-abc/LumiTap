@@ -164,6 +164,12 @@ namespace LumiTap
             bgPanel.Children.Add(Ui.Row(bgField.Root, Ui.Btn("この色を保存", () => AddSavedColor(Colors2.Hex(bgField.Value)))));
             bgPanel.Children.Add(bgSw);
             root.Children.Add(Ui.Field("ウィンドウの背景色", bgPanel));
+            var bgOp = new Ui.Range(0, 100, c.BackgroundOpacity, v => v + "%", v => { C.BackgroundOpacity = v; Changed(); });
+            // 全画面で 100% をまたいだときは、つまみを離してからウィンドウを作り直す
+            bgOp.Slider.PreviewMouseLeftButtonUp += (s, e) => Ui.Later(50, App.Instance.EnsureTransparencyMode);
+            bgOp.Slider.PreviewTouchUp += (s, e) => Ui.Later(50, App.Instance.EnsureTransparencyMode);
+            bgOp.Slider.LostKeyboardFocus += (s, e) => App.Instance.EnsureTransparencyMode();
+            root.Children.Add(Ui.Field("背景の不透明度（下げると後ろのデスクトップが透けて見えます。ボタンはそのまま）", bgOp.Root));
 
             // ================================================================ 表示サイズ
             root.Children.Add(Ui.H3("表示サイズ"));

@@ -51,14 +51,14 @@ namespace LumiTap
         bool Editing { get { return App.State.Editing; } set { App.State.Editing = value; } }
         PageDef CurrentPage { get { if (PageIndex >= C.Pages.Count) PageIndex = 0; return C.Pages[PageIndex]; } }
 
-        public MainWindow(bool windowed)
+        public MainWindow(bool windowed, bool transparent)
         {
             this.windowed = windowed;
             Title = "LumiTap";
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
-            AllowsTransparency = windowed;
-            Background = windowed ? Brushes.Transparent : Colors2.Brush(Colors2.Parse(C.Background));
+            AllowsTransparency = transparent;
+            Background = transparent ? Brushes.Transparent : Colors2.Brush(Colors2.Parse(C.Background));
             ShowInTaskbar = C.ShowInTaskbar;
             Topmost = C.AlwaysOnTop;
             UseLayoutRounding = true;
@@ -195,8 +195,10 @@ namespace LumiTap
             var accent = Colors2.Parse(c.AccentColor);
             Styles.SetAccent(Application.Current, accent);
             var bgc = Colors2.Parse(c.Background, Colors2.Parse(AppConfig.DefaultBackground));
-            bgLayer.Background = Colors2.Brush(bgc);
-            if (!windowed) Background = bgLayer.Background;
+            // 背景の不透明度。0% でもごくわずかに色を残し、ボタンの間をクリックしても下のウィンドウに抜けないようにする
+            double op = AllowsTransparency ? Math.Max(c.BackgroundOpacity / 100.0, 2 / 255.0) : 1;
+            bgLayer.Background = Colors2.Brush(Colors2.Alpha(bgc, op));
+            if (!AllowsTransparency) Background = bgLayer.Background;
 
             double r = WinRadius;
             // ウィンドウの枠の線（いちばん外側）

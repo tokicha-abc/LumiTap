@@ -141,7 +141,7 @@ namespace LumiTap
         {
             if (win == null)
             {
-                win = new MainWindow(!Config.Fullscreen);
+                win = new MainWindow(!Config.Fullscreen, Config.NeedsTransparency);
                 var w = win;
                 w.Closed += (s, e) => { if (win == w) win = null; };
                 if (openSettings) w.Loaded += (s, e) => w.OpenSettings();
@@ -191,6 +191,13 @@ namespace LumiTap
             SaveNow();
             RecreateWindow(win != null && win.SettingsOpen);
             RefreshTray();
+        }
+
+        // 透過の要・不要が変わったら作り直す（全画面で背景を透かすとき）
+        public void EnsureTransparencyMode()
+        {
+            if (win != null && win.AllowsTransparency != Config.NeedsTransparency)
+                RecreateWindow(win.SettingsOpen);
         }
 
         void RecreateWindow(bool reopenSettings)
